@@ -19,7 +19,7 @@ RUN pnpm build \
 
 # Pinned by digest, so a moved tag cannot change what ships. Dependabot proposes new digests; each one
 # is merged only after the image check in CI has run against it.
-FROM nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de AS final
+FROM nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS final
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=builder /app/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=builder /app/out /usr/share/nginx/html
