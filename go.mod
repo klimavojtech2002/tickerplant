@@ -1,7 +1,7 @@
 module github.com/klimavojtech2002/tickerplant
 
-go 1.25
+go 1.26
 
 toolchain go1.26.11
 
-require github.com/coder/websocket v1.8.15
+require github.com/coder/websocket v1.8.16
