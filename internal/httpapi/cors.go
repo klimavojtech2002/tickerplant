@@ -30,6 +30,11 @@ func ValidateCORSOrigin(s string) error {
 	bad := func(format string, args ...any) error {
 		return fmt.Errorf("%w: cors origin %q: %s", ErrConfig, s, fmt.Sprintf(format, args...))
 	}
+	// Asked before parsing: from go 1.26 the parser refuses an unbracketed IPv6 address itself, with a
+	// message about the port, and the useful thing to say is the same in both cases.
+	if bareIPv6(s) {
+		return bad("an IPv6 address must be written in brackets")
+	}
 	u, err := url.Parse(s)
 	if err != nil {
 		return bad("%v", err)
@@ -58,8 +63,6 @@ func ValidateCORSOrigin(s string) error {
 		if ip := net.ParseIP(u.Hostname()); ip == nil || !strings.Contains(u.Hostname(), ":") {
 			return bad("a host in brackets must be an IPv6 address without a zone")
 		}
-	} else if strings.Count(u.Host, ":") > 1 {
-		return bad("an IPv6 address must be written in brackets")
 	} else if !hostName.MatchString(u.Hostname()) {
 		return bad("host has characters a browser does not send in an origin")
 	}
@@ -93,4 +96,15 @@ func corsHeaders(h http.Header, origin string, r *http.Request) {
 	if r.Header.Get("Origin") == origin {
 		h.Set("Access-Control-Allow-Origin", origin)
 	}
+}
+
+// bareIPv6 reports whether the authority of s holds more than one colon outside brackets, the way
+// an IPv6 address written without them does.
+func bareIPv6(s string) bool {
+	_, rest, ok := strings.Cut(s, "://")
+	if !ok {
+		return false
+	}
+	authority, _, _ := strings.Cut(rest, "/")
+	return !strings.HasPrefix(authority, "[") && strings.Count(authority, ":") > 1
 }
