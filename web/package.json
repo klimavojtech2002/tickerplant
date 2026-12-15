@@ -33,7 +33,7 @@
     "jsdom": "^30.1.3",
     "prettier": "^3.9.10",
     "typescript": "^6",
-    "vitest": "4.1.9"
+    "vitest": "4.1.11"
   },
   "packageManager": "pnpm@10.21.0",
   "engines": {
