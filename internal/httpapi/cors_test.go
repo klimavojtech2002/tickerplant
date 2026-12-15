@@ -162,3 +162,20 @@ func TestValidateCORSOriginSaysWhatIsWrong(t *testing.T) {
 		}
 	}
 }
+
+func TestBareIPv6(t *testing.T) {
+	for origin, want := range map[string]bool{
+		"http://::1":        true,
+		"http://::1/x":      true,
+		"https://fe80::1:3": true,
+		"http://[::1]":      false,
+		"http://[::1]:3000": false,
+		"http://host:3000":  false,
+		"http://host":       false,
+		"nonsense":          false,
+	} {
+		if got := bareIPv6(origin); got != want {
+			t.Errorf("bareIPv6(%q) = %v, want %v", origin, got, want)
+		}
+	}
+}
